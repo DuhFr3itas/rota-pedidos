@@ -38,7 +38,3 @@ O GitHub Actions executa o Ruff e os testes nos pull requests e na branch `main`
 - [Padrões GoF e andamento das implementações](docs/6-gof.md).
 - [Strategy no cálculo de frete](docs/padroes/strategy.md).
 - [Divisão do código e da documentação entre os quatro integrantes](docs/divisao-do-grupo.md).
-
-Os documentos de arquitetura, qualidade, SOLID, Clean Code, observabilidade e os ADRs
-serão acrescentados pelos responsáveis junto às próximas entregas. A conclusão e as
-referências finais serão revisadas após a integração.

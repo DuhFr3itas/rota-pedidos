@@ -29,6 +29,3 @@ O repositório contém os [modelos de pedido e evento](../app/domain/models.py),
 [cálculo das duas modalidades de frete](../app/domain/shipping.py).
 Os [testes de frete](../tests/test_shipping.py) verificam os valores e a rejeição de entradas
 inválidas sem depender de banco ou terminal.
-
-As demais funcionalidades do escopo serão adicionadas em PRs próprios. A aplicação de
-terminal completa ainda não está disponível nesta etapa.
