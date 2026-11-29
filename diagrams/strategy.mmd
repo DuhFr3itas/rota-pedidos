@@ -1,0 +1,17 @@
+classDiagram
+    class ShippingStrategy {
+        <<interface>>
+        +calculate(quantity, distance_km) int
+    }
+    class EconomyShipping {
+        +calculate(quantity, distance_km) int
+    }
+    class ExpressShipping {
+        +calculate(quantity, distance_km) int
+    }
+    class ShippingCalculator {
+        +quote(mode, quantity, distance_km) int
+    }
+    ShippingStrategy <|.. EconomyShipping
+    ShippingStrategy <|.. ExpressShipping
+    ShippingCalculator o--> ShippingStrategy
