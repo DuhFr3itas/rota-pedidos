@@ -17,7 +17,6 @@ o calculador. O [diagrama de classes](diagrams/strategy.mmd) mostra essa organiz
 Os valores são fictícios, em centavos de real, e a distância é informada em quilômetros.
 Quantidade e distância devem ser positivas; modalidades desconhecidas são rejeitadas.
 Os testes de frete funcionam sem banco de dados, estados, eventos ou interface de terminal.
-Essas funcionalidades serão integradas nas próximas etapas.
 
 ## Verificações
 
