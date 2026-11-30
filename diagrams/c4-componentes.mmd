@@ -1,0 +1,20 @@
+C4Component
+    title RotaPedidos - Componentes da aplicação
+    Container_Boundary(cli, "Aplicação CLI") {
+        Component(interface, "CLI", "app/cli.py", "Entrada, saída e logs")
+        Component(bootstrap, "Composição", "app/bootstrap.py", "Monta dependências")
+        Component(service, "Serviço de pedidos", "app/application/service.py", "Coordena casos de uso")
+        Component(domain, "Regras de domínio", "app/domain/", "Frete e ciclo de vida")
+        Component(events, "Publicador e observadores", "app/application/events.py", "Distribui eventos")
+        Component(store, "Persistência", "app/infrastructure/database.py", "Implementa portas")
+    }
+    ContainerDb(db, "SQLite", "Arquivo local")
+    Rel(interface, bootstrap, "Monta serviço", "chamada")
+    Rel(interface, service, "Executa casos de uso", "chamada")
+    Rel(interface, store, "Consultas e inicialização", "chamada")
+    Rel(bootstrap, store, "Injeta dependência", "chamada")
+    Rel(service, domain, "Calcula e valida", "chamada")
+    Rel(service, store, "Usa portas", "chamada")
+    Rel(service, events, "Publica mudança", "evento síncrono")
+    Rel(events, store, "Registra efeitos", "chamada")
+    Rel(store, db, "Persiste", "arquivo SQLite / SQL")

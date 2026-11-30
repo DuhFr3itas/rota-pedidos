@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor O as Operador
+    participant C as CLI
+    participant S as OrderService
+    participant F as ShippingCalculator
+    participant B as SQLiteStore
+    participant P as EventPublisher
+    participant A as AuditObserver
+    participant N as NotificationObserver
+    O->>C: create SKU quantidade modo distância
+    C->>S: create(request)
+    S->>F: quote()
+    F-->>S: valor em centavos
+    S->>B: BEGIN IMMEDIATE
+    S->>B: reserve()
+    alt Estoque disponível
+        S->>B: create()
+        S->>P: publish(OrderEvent)
+        P->>A: update(event)
+        A->>B: audit(event)
+        P->>N: update(event)
+        N->>B: notify(event)
+        S->>B: COMMIT
+        S-->>C: Order
+        C-->>O: JSON do pedido
+    else Estoque insuficiente
+        S->>B: ROLLBACK
+        S-->>C: BusinessError
+        C-->>O: erro e código 1
+    end
+    Note over S,B: Falha em qualquer observador também provoca rollback
