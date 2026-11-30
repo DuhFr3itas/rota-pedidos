@@ -1,0 +1,10 @@
+classDiagram
+    class Observer {
+        <<interface>>
+        +update(event)
+    }
+    Observer <|.. AuditObserver
+    Observer <|.. NotificationObserver
+    EventPublisher o--> Observer
+    AuditObserver --> EventPort
+    NotificationObserver --> EventPort
