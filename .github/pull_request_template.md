@@ -11,4 +11,6 @@
 - [ ] Linter e formatação executados
 - [ ] Testes executados
 - [ ] Documentação revisada quando necessário
+- [ ] Trechos de código e links permanentes conferidos
+- [ ] ADRs relacionados apontam os PRs de implementação, quando aplicável
 - [ ] Uma mudança principal neste PR
