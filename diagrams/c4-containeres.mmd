@@ -1,0 +1,9 @@
+C4Container
+    title RotaPedidos - Contêineres
+    Person(operator, "Operador logístico")
+    System_Boundary(system, "RotaPedidos") {
+        Container(cli, "Aplicação CLI", "Python 3.11+", "Regras de pedidos e comandos")
+        ContainerDb(db, "Banco local", "SQLite", "Estoque, pedidos, auditoria e notificações")
+    }
+    Rel(operator, cli, "Executa operações", "chamada CLI")
+    Rel(cli, db, "Lê e grava dados", "arquivo SQLite / SQL")

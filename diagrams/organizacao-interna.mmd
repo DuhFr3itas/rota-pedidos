@@ -1,0 +1,11 @@
+flowchart TD
+    CLI[Interface CLI] -->|chamada| Bootstrap[Composição]
+    CLI -->|chamada| App[Aplicação]
+    CLI -->|chamada administrativa| Infra[Infraestrutura SQLite]
+    Bootstrap -->|injeta| App
+    Bootstrap -->|injeta| Infra
+    App -->|chamada| Domain[Domínio]
+    App -->|depende de| Ports[Portas da aplicação]
+    Infra -.->|implementa estruturalmente| Ports
+    Infra -->|usa modelos| Domain
+    Infra -->|arquivo| DB[(SQLite)]

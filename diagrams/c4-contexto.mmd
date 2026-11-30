@@ -1,0 +1,5 @@
+C4Context
+    title RotaPedidos - Contexto
+    Person(operator, "Operador logístico", "Controla estoque e expedição")
+    System(rota, "RotaPedidos", "Gerencia pedidos, frete e histórico")
+    Rel(operator, rota, "Comandos e consultas", "chamada CLI")
