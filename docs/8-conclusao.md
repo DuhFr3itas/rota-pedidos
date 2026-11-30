@@ -1,10 +1,48 @@
 # 8. Conclusão
 
-A implementação reúne reserva de estoque, cálculo de frete, estados de pedido e histórico em um fluxo transacional. Os dez testes automatizados passaram localmente, incluindo falhas e rollback. Também foi executado o fluxo CLI de criação, despacho, entrega e verificação do banco.
+A implementação reúne reserva de estoque, cálculo de frete, estados de pedido e histórico em um fluxo transacional. Os 24 testes automatizados passaram na revisão local de 30/11/2026, com Python 3.14.7, incluindo falhas e rollback. Também foram verificados os comandos de estoque, criação, despacho, entrega, histórico e saúde do banco, usando SQLite em memória.
 
-O desenho em camadas torna as regras acessíveis sem depender do SQLite, e Strategy, State e Observer resolvem problemas concretos. Por outro lado, a quantidade de classes aumenta; os observadores síncronos podem prolongar a transação e SQLite limita gravações concorrentes. O Ruff não foi executado no ambiente de preparação por indisponibilidade de instalação; o resultado da CI real e o benchmark proposto ainda precisam ser verificados. Não há histórico colaborativo simulado.
+O desenho em camadas torna as regras de domínio acessíveis sem depender do SQLite, e Strategy, State e Observer resolvem os problemas detalhados na [documentação dos padrões](6-gof.md). Por outro lado, a quantidade de classes aumenta; os observadores síncronos podem prolongar a transação e SQLite limita gravações concorrentes, conforme os [trade-offs de qualidade](2-qualidade.md).
+
 
 Em uma evolução, seria útil adicionar pedidos com múltiplos itens, autenticação, testes concorrentes, medição de latência e uma interface web. Se o volume exigisse múltiplos escritores, reavaliaríamos o banco; se houvesse comunicação externa, estudaríamos outbox e entrega idempotente.
+
+## Evidência do fluxo central
+
+<!-- evidencia:app/application/service.py:OrderService.create -->
+[app/application/service.py:35–43](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/service.py#L35-L43)
+
+```python
+    def create(self, request: CreateOrder) -> Order:
+        if not request.sku.strip():
+            raise BusinessError("SKU obrigatório.")
+        freight = self.shipping.quote(request.mode, request.quantity, request.distance_km)
+        with self.unit_of_work.transaction():
+            self.inventory.reserve(request.sku, request.quantity)
+            order = self.orders.create(request.sku, request.quantity, request.mode, freight)
+            self.events.publish(OrderEvent(order.id, order.status))
+        return order
+```
+<!-- /evidencia -->
+
+<!-- evidencia:tests/test_orders.py:OrderTests.test_observer_failure_rolls_back -->
+[tests/test_orders.py:68–79](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/tests/test_orders.py#L68-L79)
+
+```python
+    def test_observer_failure_rolls_back(self):
+        self.service.events.subscribe(FailingObserver())
+        with self.assertRaises(RuntimeError):
+            self.create()
+        self.assertEqual(self.store.list_stock()[0]["quantity"], 10)
+        self.assertEqual(self.store.list_orders(), [])
+        self.assertEqual(
+            self.store.connection.execute("SELECT COUNT(*) FROM audit").fetchone()[0], 0
+        )
+        self.assertEqual(
+            self.store.connection.execute("SELECT COUNT(*) FROM notifications").fetchone()[0], 0
+        )
+```
+<!-- /evidencia -->
 
 ## Referências
 

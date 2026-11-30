@@ -3,7 +3,7 @@
 A operação precisa identificar comandos que falharam e acompanhar sua duração sem misturar diagnóstico com os resultados da CLI. `log` gera JSON no stderr com evento, comando, status e duração em milissegundos; a saída de negócio fica em stdout. Em erros esperados o processo retorna 1. O comando `health` usa `PRAGMA quick_check` para verificar a consistência estrutural do banco e retorna código não zero se houver erro.
 
 <!-- evidencia:app/cli.py:log -->
-[app/cli.py:62–69](../app/cli.py#L62-L69)
+[app/cli.py:62–69](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/cli.py#L62-L69)
 
 ```python
 def log(command: str, status: str, started: float) -> None:
@@ -18,7 +18,7 @@ def log(command: str, status: str, started: float) -> None:
 <!-- /evidencia -->
 
 <!-- evidencia:app/cli.py:main -->
-[app/cli.py:72–90](../app/cli.py#L72-L90)
+[app/cli.py:72–90](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/cli.py#L72-L90)
 
 ```python
 def main() -> int:
@@ -44,7 +44,7 @@ def main() -> int:
 <!-- /evidencia -->
 
 <!-- evidencia:app/infrastructure/database.py:SQLiteStore.health -->
-[app/infrastructure/database.py:119–124](../app/infrastructure/database.py#L119-L124)
+[app/infrastructure/database.py:125–130](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/infrastructure/database.py#L125-L130)
 
 ```python
     def health(self) -> bool:

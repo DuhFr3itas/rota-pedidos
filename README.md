@@ -181,6 +181,6 @@ para `main` e nos pushes nessa branch.
   [Strategy](diagrams/strategy.mmd), [State](diagrams/state.mmd) e
   [Observer](diagrams/observer.mmd).
 - **Código-fonte:** [interface de terminal](app/cli.py), [composição](app/bootstrap.py),
-  [aplicação](app/application/), [domínio](app/domain/) e
-  [infraestrutura](app/infrastructure/).
+  [aplicação](app/application), [domínio](app/domain) e
+  [infraestrutura](app/infrastructure).
 - **Testes automatizados:** [tests/](tests/).

@@ -1,6 +1,6 @@
 # ADR-0005 — Publicar eventos internos síncronos
 
-**Status:** Aceito no desenho inicial (ratificar em PR do grupo).
+**Status:** Aceito; implementação incorporada à `main` nos PRs abaixo.
 
 ## Contexto
 Criação e alterações de pedido exigem auditoria e registro de notificação.
@@ -18,12 +18,14 @@ Reações extensíveis e histórico consistente.
 Um observador lento ou com falha afeta toda a operação; adequado apenas a efeitos locais.
 
 ## PR de implementação
-<!-- pr:0005 -->Pendente de PR real no GitHub.<!-- /pr -->
+<!-- pr:0005 -->[PR #4](https://github.com/DuhFr3itas/rota-pedidos/pull/4) — publicador e observadores; [PR #5](https://github.com/DuhFr3itas/rota-pedidos/pull/5) — publicação dentro da transação dos casos de uso.<!-- /pr -->
+
+Registro original da decisão: [PR #3](https://github.com/DuhFr3itas/rota-pedidos/pull/3). Os links acima identificam os PRs que implementaram a decisão.
 
 ## Evidência no código
 
 <!-- evidencia:app/application/events.py:EventPublisher.publish -->
-[app/application/events.py:18–20](../app/application/events.py#L18-L20)
+[app/application/events.py:18–20](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/events.py#L18-L20)
 
 ```python
     def publish(self, event: OrderEvent) -> None:
@@ -33,7 +35,7 @@ Um observador lento ou com falha afeta toda a operação; adequado apenas a efei
 <!-- /evidencia -->
 
 <!-- evidencia:app/bootstrap.py:build_service -->
-[app/bootstrap.py:8–13](../app/bootstrap.py#L8-L13)
+[app/bootstrap.py:8–13](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/bootstrap.py#L8-L13)
 
 ```python
 def build_service(store: SQLiteStore) -> OrderService:
@@ -46,7 +48,7 @@ def build_service(store: SQLiteStore) -> OrderService:
 <!-- /evidencia -->
 
 <!-- evidencia:app/application/service.py:OrderService.create -->
-[app/application/service.py:35–43](../app/application/service.py#L35-L43)
+[app/application/service.py:35–43](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/service.py#L35-L43)
 
 ```python
     def create(self, request: CreateOrder) -> Order:

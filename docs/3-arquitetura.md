@@ -7,7 +7,7 @@
 A unidade implantável é um processo CLI; o SQLite é um arquivo persistente local, não um microsserviço. O ponto de composição monta a aplicação inteira.
 
 <!-- evidencia:app/bootstrap.py:build_service -->
-[app/bootstrap.py:8–13](../app/bootstrap.py#L8-L13)
+[app/bootstrap.py:8–13](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/bootstrap.py#L8-L13)
 
 ```python
 def build_service(store: SQLiteStore) -> OrderService:
@@ -32,7 +32,7 @@ def build_service(store: SQLiteStore) -> OrderService:
 O serviço depende de portas; a infraestrutura implementa seus contratos estruturalmente. A CLI acessa diretamente a infraestrutura nas consultas administrativas, uma simplificação consciente; não alegamos Clean Architecture estrita.
 
 <!-- evidencia:app/application/service.py:OrderService.__init__ -->
-[app/application/service.py:19–33](../app/application/service.py#L19-L33)
+[app/application/service.py:19–33](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/service.py#L19-L33)
 
 ```python
     def __init__(
@@ -54,7 +54,7 @@ O serviço depende de portas; a infraestrutura implementa seus contratos estrutu
 <!-- /evidencia -->
 
 <!-- evidencia:app/application/ports.py:InventoryPort -->
-[app/application/ports.py:7–9](../app/application/ports.py#L7-L9)
+[app/application/ports.py:7–9](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/ports.py#L7-L9)
 
 ```python
 class InventoryPort(Protocol):
@@ -178,7 +178,7 @@ sequenceDiagram
 ```
 
 <!-- evidencia:app/application/service.py:OrderService.create -->
-[app/application/service.py:35–43](../app/application/service.py#L35-L43)
+[app/application/service.py:35–43](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/service.py#L35-L43)
 
 ```python
     def create(self, request: CreateOrder) -> Order:
@@ -194,7 +194,7 @@ sequenceDiagram
 <!-- /evidencia -->
 
 <!-- evidencia:app/application/events.py:EventPublisher.publish -->
-[app/application/events.py:18–20](../app/application/events.py#L18-L20)
+[app/application/events.py:18–20](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/events.py#L18-L20)
 
 ```python
     def publish(self, event: OrderEvent) -> None:
@@ -206,7 +206,7 @@ sequenceDiagram
 O contexto corresponde aos comandos declarados na interface, e a persistência aos métodos da infraestrutura.
 
 <!-- evidencia:app/cli.py:parser -->
-[app/cli.py:14–32](../app/cli.py#L14-L32)
+[app/cli.py:14–32](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/cli.py#L14-L32)
 
 ```python
 def parser() -> argparse.ArgumentParser:
@@ -232,7 +232,7 @@ def parser() -> argparse.ArgumentParser:
 <!-- /evidencia -->
 
 <!-- evidencia:app/infrastructure/database.py:SQLiteStore.create -->
-[app/infrastructure/database.py:73–79](../app/infrastructure/database.py#L73-L79)
+[app/infrastructure/database.py:79–85](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/infrastructure/database.py#L79-L85)
 
 ```python
     def create(self, sku: str, quantity: int, mode: str, freight: int) -> Order:

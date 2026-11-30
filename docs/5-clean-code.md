@@ -5,10 +5,12 @@
 `reserve`, `restore` e `freight_cents` deixam claro o efeito e a unidade. O modelo não usa nomes genéricos como `x` ou `valor`.
 
 <!-- evidencia:app/infrastructure/database.py:SQLiteStore.reserve -->
-[app/infrastructure/database.py:60–66](../app/infrastructure/database.py#L60-L66)
+[app/infrastructure/database.py:60–68](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/infrastructure/database.py#L60-L68)
 
 ```python
     def reserve(self, sku: str, quantity: int) -> None:
+        if quantity <= 0:
+            raise BusinessError("Quantidade deve ser positiva.")
         cursor = self.connection.execute(
             "UPDATE inventory SET quantity = quantity - ? WHERE sku = ? AND quantity >= ?",
             (quantity, sku, quantity),
@@ -19,7 +21,7 @@
 <!-- /evidencia -->
 
 <!-- evidencia:app/domain/models.py:Order -->
-[app/domain/models.py:8–15](../app/domain/models.py#L8-L15)
+[app/domain/models.py:8–15](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/domain/models.py#L8-L15)
 
 ```python
 @dataclass(frozen=True)
@@ -38,7 +40,7 @@ class Order:
 `OrderService.create` recebe um objeto `CreateOrder` em vez de quatro parâmetros soltos. O cálculo tem dois parâmetros de negócio; cada método executa uma operação bem delimitada. O construtor do serviço tem várias dependências explícitas, custo consciente da injeção.
 
 <!-- evidencia:app/application/service.py:CreateOrder -->
-[app/application/service.py:10–15](../app/application/service.py#L10-L15)
+[app/application/service.py:10–15](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/service.py#L10-L15)
 
 ```python
 @dataclass(frozen=True)
@@ -51,7 +53,7 @@ class CreateOrder:
 <!-- /evidencia -->
 
 <!-- evidencia:app/domain/shipping.py:EconomyShipping -->
-[app/domain/shipping.py:10–12](../app/domain/shipping.py#L10-L12)
+[app/domain/shipping.py:10–12](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/domain/shipping.py#L10-L12)
 
 ```python
 class EconomyShipping:
@@ -65,7 +67,7 @@ class EconomyShipping:
 A transação concentra commit e rollback, reutilizados na criação e em mudanças de estado. Não há repetição da lógica de confirmação nos casos de uso.
 
 <!-- evidencia:app/infrastructure/database.py:SQLiteStore.transaction -->
-[app/infrastructure/database.py:37–46](../app/infrastructure/database.py#L37-L46)
+[app/infrastructure/database.py:37–46](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/infrastructure/database.py#L37-L46)
 
 ```python
     @contextmanager
@@ -86,7 +88,7 @@ A transação concentra commit e rollback, reutilizados na criação e em mudan�
 O publicador não conhece a auditoria ou o registro de notificações. Cada observador tem uma função, e o serviço usa um único mecanismo de publicação.
 
 <!-- evidencia:app/application/events.py:EventPublisher -->
-[app/application/events.py:11–20](../app/application/events.py#L11-L20)
+[app/application/events.py:11–20](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/events.py#L11-L20)
 
 ```python
 class EventPublisher:
@@ -103,7 +105,7 @@ class EventPublisher:
 <!-- /evidencia -->
 
 <!-- evidencia:app/application/events.py:AuditObserver -->
-[app/application/events.py:23–28](../app/application/events.py#L23-L28)
+[app/application/events.py:23–28](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/events.py#L23-L28)
 
 ```python
 class AuditObserver:
@@ -116,7 +118,7 @@ class AuditObserver:
 <!-- /evidencia -->
 
 <!-- evidencia:app/application/events.py:NotificationObserver -->
-[app/application/events.py:31–36](../app/application/events.py#L31-L36)
+[app/application/events.py:31–36](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/application/events.py#L31-L36)
 
 ```python
 class NotificationObserver:
@@ -133,7 +135,7 @@ class NotificationObserver:
 O comentário da transação explica a necessidade de atomicidade, não apenas traduz o `BEGIN IMMEDIATE`.
 
 <!-- evidencia:app/infrastructure/database.py:SQLiteStore.transaction -->
-[app/infrastructure/database.py:37–46](../app/infrastructure/database.py#L37-L46)
+[app/infrastructure/database.py:37–46](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/infrastructure/database.py#L37-L46)
 
 ```python
     @contextmanager
@@ -154,10 +156,12 @@ O comentário da transação explica a necessidade de atomicidade, não apenas t
 O estoque insuficiente gera `BusinessError`; a fronteira captura erros esperados e devolve código diferente de zero, com mensagem e log. A transação desfaz alterações em caso de exceção; falhas inesperadas propagam-se para não serem ocultadas.
 
 <!-- evidencia:app/infrastructure/database.py:SQLiteStore.reserve -->
-[app/infrastructure/database.py:60–66](../app/infrastructure/database.py#L60-L66)
+[app/infrastructure/database.py:60–68](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/infrastructure/database.py#L60-L68)
 
 ```python
     def reserve(self, sku: str, quantity: int) -> None:
+        if quantity <= 0:
+            raise BusinessError("Quantidade deve ser positiva.")
         cursor = self.connection.execute(
             "UPDATE inventory SET quantity = quantity - ? WHERE sku = ? AND quantity >= ?",
             (quantity, sku, quantity),
@@ -168,7 +172,7 @@ O estoque insuficiente gera `BusinessError`; a fronteira captura erros esperados
 <!-- /evidencia -->
 
 <!-- evidencia:app/cli.py:main -->
-[app/cli.py:72–90](../app/cli.py#L72-L90)
+[app/cli.py:72–90](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/cli.py#L72-L90)
 
 ```python
 def main() -> int:
@@ -199,10 +203,11 @@ O desenho evita **Long Parameter List** com `CreateOrder`, **Switch Statements**
 
 ## Linter e formatador
 
-Ruff: `E4/E7/E9` (erros de estilo e sintaxe), `F` (Pyflakes), `I` (ordenação de imports), `B` (Bugbear) e `UP` (modernização). Formatação com aspas duplas e largura 100. Execute `ruff check .` e `ruff format --check .`. O workflow roda ambos e os testes. O Ruff não pôde ser instalado no ambiente de preparação; conferir o resultado real na main antes de entregar.
+Ruff 0.11.13, fixado em `requirements-dev.txt`: `E4/E7/E9` (erros de estilo e sintaxe), `F` (Pyflakes), `I` (ordenação de imports), `B` (Bugbear) e `UP` (modernização). Formatação com aspas duplas e largura 100. Execute `python -m ruff check .` e `python -m ruff format --check .`. O workflow roda ambos e os testes nos PRs para `main` e nos pushes nessa branch.
+
 
 <!-- evidencia:pyproject.toml:all -->
-[pyproject.toml:1–10](../pyproject.toml#L1-L10)
+[pyproject.toml:1–10](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/pyproject.toml#L1-L10)
 
 ```toml
 [tool.ruff]
@@ -219,17 +224,20 @@ indent-style = "space"
 <!-- /evidencia -->
 
 <!-- evidencia:.github/workflows/ci.yml:all -->
-[.github/workflows/ci.yml:1–20](../.github/workflows/ci.yml#L1-L20)
+[.github/workflows/ci.yml:1–25](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/.github/workflows/ci.yml#L1-L25)
 
 ```yaml
 name: CI
+
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
+
 permissions:
   contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -241,16 +249,18 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
-      - run: python -m unittest discover -v
+      - name: Executar testes
+        if: ${{ hashFiles('tests/test_*.py') != '' }}
+        run: python -m unittest discover -v
 ```
 <!-- /evidencia -->
 
 ## Testes
 
-`python -m unittest discover -v`: dez testes executados com sucesso no ambiente de preparação (Python 3.13). Cobrem frete, reserva, falta de estoque, cancelamento, despacho, entrega, transição inválida, rollback por falha de observador, quantidade inválida, modalidade desconhecida e pedido inexistente. O teste usa banco SQLite em memória. Não há medição de cobertura nem testes de carga.
+`python -m unittest discover -v`: 24 testes executados com sucesso com Python 3.14.7. São cinco testes de frete, quatro de estados, quatro de persistência, um de eventos e dez de integração de pedidos. Cobrem tarifas, reserva, falta de estoque, cancelamento, despacho, entrega, transições inválidas, rollback por falha de observador, quantidade inválida, modalidade desconhecida e pedido inexistente. Os testes de persistência usam SQLite em memória. A CI está configurada para Python 3.11; seu resultado remoto precisa ser conferido separadamente.
 
 <!-- evidencia:tests/test_orders.py:OrderTests.test_cancel_restores_stock_once -->
-[tests/test_orders.py:47–52](../tests/test_orders.py#L47-L52)
+[tests/test_orders.py:47–52](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/tests/test_orders.py#L47-L52)
 
 ```python
     def test_cancel_restores_stock_once(self):
@@ -263,7 +273,7 @@ jobs:
 <!-- /evidencia -->
 
 <!-- evidencia:tests/test_orders.py:OrderTests.test_observer_failure_rolls_back -->
-[tests/test_orders.py:68–79](../tests/test_orders.py#L68-L79)
+[tests/test_orders.py:68–79](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/tests/test_orders.py#L68-L79)
 
 ```python
     def test_observer_failure_rolls_back(self):

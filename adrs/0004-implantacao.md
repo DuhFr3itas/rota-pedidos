@@ -1,6 +1,6 @@
 # ADR-0004 — Executar localmente via CLI
 
-**Status:** Aceito no desenho inicial (ratificar em PR do grupo).
+**Status:** Aceito; implementação incorporada à `main` nos PRs abaixo.
 
 ## Contexto
 O operador precisa executar sem servidor externo; a equipe deve conseguir reproduzir o ambiente.
@@ -18,12 +18,14 @@ Instalação mínima e execução reproduzível; CI automatiza verificações.
 Sem interface gráfica ou acesso remoto; runtime precisa estar instalado.
 
 ## PR de implementação
-<!-- pr:0004 -->Pendente de PR real no GitHub.<!-- /pr -->
+<!-- pr:0004 -->[PR #1](https://github.com/DuhFr3itas/rota-pedidos/pull/1) — configuração de qualidade e CI; [PR #5](https://github.com/DuhFr3itas/rota-pedidos/pull/5) — ponto de entrada e execução local pela CLI.<!-- /pr -->
+
+Registro original da decisão: [PR #3](https://github.com/DuhFr3itas/rota-pedidos/pull/3). Os links acima identificam os PRs que implementaram a decisão.
 
 ## Evidência no código
 
 <!-- evidencia:app/cli.py:parser -->
-[app/cli.py:14–32](../app/cli.py#L14-L32)
+[app/cli.py:14–32](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/app/cli.py#L14-L32)
 
 ```python
 def parser() -> argparse.ArgumentParser:
@@ -49,17 +51,20 @@ def parser() -> argparse.ArgumentParser:
 <!-- /evidencia -->
 
 <!-- evidencia:.github/workflows/ci.yml:all -->
-[.github/workflows/ci.yml:1–20](../.github/workflows/ci.yml#L1-L20)
+[.github/workflows/ci.yml:1–25](https://github.com/DuhFr3itas/rota-pedidos/blob/7cecc477bb26374ef220620b1b7224cf4a41c066/.github/workflows/ci.yml#L1-L25)
 
 ```yaml
 name: CI
+
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
+
 permissions:
   contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -71,6 +76,8 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: ruff check .
       - run: ruff format --check .
-      - run: python -m unittest discover -v
+      - name: Executar testes
+        if: ${{ hashFiles('tests/test_*.py') != '' }}
+        run: python -m unittest discover -v
 ```
 <!-- /evidencia -->
