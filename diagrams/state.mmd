@@ -1,0 +1,9 @@
+classDiagram
+    class OrderState {
+        <<interface>>
+        +change(action) Transition
+    }
+    OrderState <|.. PendingState
+    OrderState <|.. DispatchedState
+    OrderState <|.. ClosedState
+    OrderLifecycle o--> OrderState
