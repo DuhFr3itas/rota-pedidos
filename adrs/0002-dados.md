@@ -1,24 +1,29 @@
-# ADR-0002 — Persistência SQLite
+# ADR-0002 — Persistir com SQLite e transações
 
-**Status:** Proposto (ratificar no PR).
+**Status:** Aceito no desenho inicial (ratificar em PR do grupo).
 
 ## Contexto
-Estoque e pedidos exigem consistência.
+Reserva, pedido e histórico precisam ser atômicos e persistentes.
 
 ## Decisão
-SQLite, chaves estrangeiras e transações explícitas.
+SQLite com chaves estrangeiras, restrições e transação BEGIN IMMEDIATE para os casos de uso.
 
-## Alternativas consideradas
-JSON: atomicidade difícil. PostgreSQL: infraestrutura adicional.
+## Alternativas consideradas e descartadas
+Arquivos JSON: atomicidade entre registros difícil. PostgreSQL: servidor e operação adicionais para uso local.
 
-## Consequências
-Benefício: rollback e instalação simples. Custo: gravações serializadas.
+## Consequências positivas
+Rollback conjunto, banco portátil e atualização condicional de estoque.
 
-## PR
-Pendente: incluir o link do PR real após publicação.
+## Consequências negativas
+Um escritor por vez; arquivo local exige política de backup externa.
 
-## Evidências
-[app/infrastructure/database.py: L37–L46](../app/infrastructure/database.py#L37-L46)
+## PR de implementação
+<!-- pr:0002 -->Pendente de PR real no GitHub.<!-- /pr -->
+
+## Evidência no código
+
+<!-- evidencia:app/infrastructure/database.py:SQLiteStore.transaction -->
+[app/infrastructure/database.py:37–46](../app/infrastructure/database.py#L37-L46)
 
 ```python
     @contextmanager
@@ -32,13 +37,13 @@ Pendente: incluir o link do PR real após publicação.
             self.connection.rollback()
             raise
 ```
+<!-- /evidencia -->
 
-[app/infrastructure/database.py: L60–L68](../app/infrastructure/database.py#L60-L68)
+<!-- evidencia:app/infrastructure/database.py:SQLiteStore.reserve -->
+[app/infrastructure/database.py:60–66](../app/infrastructure/database.py#L60-L66)
 
 ```python
     def reserve(self, sku: str, quantity: int) -> None:
-        if quantity <= 0:
-            raise BusinessError("Quantidade deve ser positiva.")
         cursor = self.connection.execute(
             "UPDATE inventory SET quantity = quantity - ? WHERE sku = ? AND quantity >= ?",
             (quantity, sku, quantity),
@@ -46,3 +51,4 @@ Pendente: incluir o link do PR real após publicação.
         if cursor.rowcount != 1:
             raise BusinessError("Estoque insuficiente ou produto inexistente.")
 ```
+<!-- /evidencia -->
